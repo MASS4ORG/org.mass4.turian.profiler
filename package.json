@@ -1,0 +1,19 @@
+{
+  "id": "org.mass4.turian.profiler",
+  "version": "1.0.0",
+  "displayName": "CPU Profiler",
+  "description": "Records and inspects CPU work during Play Mode in Turian Studio.",
+  "author": "MASS4",
+  "license": "MPL-2.0",
+  "scopes": ["studio"],
+  "editorOnly": true,
+  "livePlugin": true,
+  "categories": ["turian:editor"],
+  "keywords": ["profiler", "cpu", "studio"],
+  "roles": {
+    "source": "Brick~/Source",
+    "precast": "Brick~/Precast",
+    "tests": "Brick~/Tests"
+  },
+  "exclude": ["Brick~/Tests", ".gitignore", ".local", "**/bin", "**/obj"]
+}

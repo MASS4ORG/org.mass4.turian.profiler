@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Version>0.1.0</Version>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="$(TurianDir)Turian/Editor/Core/Turian.Editor.Core.csproj" />
+        <ProjectReference Include="$(TurianDir)Gaya/Gaya.Sdk/Gaya.Sdk.csproj" />
+        <ProjectReference Include="$(GuinevereLocalPath)/Guinevere.Charts/Guinevere.Charts.csproj"
+                          Condition="'$(GuinevereLocalPath)' != ''" />
+        <PackageReference Include="MASS4.Guinevere.Charts" Version="7.0.0" GeneratePathProperty="true"
+                          Condition="'$(GuinevereLocalPath)' == ''" />
+        <ProjectReference Include="$(GuinevereLocalPath)/Guinevere.Excalibur/Guinevere.Excalibur.csproj"
+                          Condition="'$(GuinevereLocalPath)' != ''" />
+        <PackageReference Include="MASS4.Guinevere.Excalibur" Version="7.0.0" Condition="'$(GuinevereLocalPath)' == ''" />
+        <InternalsVisibleTo Include="Turian.Editor.Profiler.Tests" />
+    </ItemGroup>
+    <Target Name="PrecastProfilerBrick" AfterTargets="Build" Condition="'$(BuildProfilerPrecast)' == 'true'">
+        <PropertyGroup>
+            <ProfilerChartsAssembly Condition="'$(GuinevereLocalPath)' != ''">$(TargetDir)Guinevere.Charts.dll</ProfilerChartsAssembly>
+            <ProfilerChartsAssembly Condition="'$(GuinevereLocalPath)' == ''">$(PkgMASS4_Guinevere_Charts)/lib/$(TargetFramework)/Guinevere.Charts.dll</ProfilerChartsAssembly>
+        </PropertyGroup>
+        <Copy SourceFiles="$(TargetPath);$(ProfilerChartsAssembly)"
+              DestinationFolder="$(MSBuildProjectDirectory)/../../Precast/studio" SkipUnchangedFiles="true" />
+    </Target>
+</Project>

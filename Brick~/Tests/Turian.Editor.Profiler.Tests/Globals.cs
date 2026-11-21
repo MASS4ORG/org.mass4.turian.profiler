@@ -1,0 +1,16 @@
+global using System.Diagnostics;
+global using System.Numerics;
+global using System.Reflection;
+global using System.Text.Json;
+global using Gaya.Host;
+global using Gaya.Sdk;
+global using Guinevere;
+global using MASS4.Bricks;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.Logging.Abstractions;
+global using NSubstitute;
+global using SkiaSharp;
+global using Turian.Editor.Core;
+global using Turian.Engine.Core;
+global using Xunit;
+global using GMouseButton = Guinevere.MouseButton;
