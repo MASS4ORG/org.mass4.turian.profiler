@@ -1,0 +1,136 @@
+name: Profiler brick
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profiler-brick-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verification-image:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+      version: ${{ steps.image.outputs.version }}
+    steps:
+      - id: image
+        uses: MASS4ORG/brick-workflows/resolve@v1
+
+  release-image:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    environment: brick-production
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+      version: ${{ steps.image.outputs.version }}
+      has-records: ${{ steps.image.outputs.has-records }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: image
+        uses: MASS4ORG/brick-workflows/resolve@v1
+        with:
+          release-tag: ${{ github.ref_name }}
+          store-token: ${{ secrets.BRICKS_STORE_ACCESS_TOKEN }}
+          twin: false
+          replay-directory: ${{ runner.temp }}/recorded-bricks
+      - if: steps.image.outputs.has-records == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recorded-bricks
+          path: ${{ runner.temp }}/recorded-bricks/*
+          if-no-files-found: error
+
+  qualify:
+    needs: [verification-image, release-image]
+    if: ${{ !cancelled() && (needs.verification-image.result == 'success' || needs.release-image.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      archive: ${{ steps.build.outputs.archive }}
+    env:
+      IMAGE: ${{ needs.release-image.outputs.image || needs.verification-image.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: Bricks/brick
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: MASS4ORG/Turian
+          ref: v${{ needs.release-image.outputs.version || needs.verification-image.outputs.version }}
+          path: Turian
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: Turian/global.json
+      - name: Test and stage the Release Studio plugin
+        working-directory: Turian
+        run: |
+          dotnet test --project ../Bricks/brick/Brick~/Tests/Turian.Editor.Profiler.Tests/Turian.Editor.Profiler.Tests.csproj --configuration Release -p:NoLocalPackages=true -p:SkipShaders=true -p:BuildProfilerPrecast=true
+          test -s ../Bricks/brick/Brick~/Precast/studio/Turian.Editor.Profiler.dll
+          test -s ../Bricks/brick/Brick~/Precast/studio/Guinevere.Charts.dll
+      - if: needs.release-image.outputs.has-records == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: recorded-bricks
+          path: ${{ runner.temp }}/recorded-bricks
+      - id: build
+        uses: MASS4ORG/brick-action-build@v1
+        with:
+          brick-path: Bricks/brick
+          precast: false
+          twin: false
+          image: ${{ env.IMAGE }}
+          release-tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          replay-directory: ${{ needs.release-image.outputs.has-records == 'true' && format('{0}/recorded-bricks', runner.temp) || '' }}
+      - name: Check the packaged assemblies and bind qualification to the archive
+        env:
+          ARCHIVE: ${{ steps.build.outputs.archive }}
+          PACKED: ${{ steps.build.outputs.directory }}
+          IS_TAG: ${{ github.ref_type == 'tag' }}
+        run: |
+          unzip -Z1 "$PACKED/$ARCHIVE" | grep -Fx 'Brick~/Precast/studio/Turian.Editor.Profiler.dll'
+          unzip -Z1 "$PACKED/$ARCHIVE" | grep -Fx 'Brick~/Precast/studio/Guinevere.Charts.dll'
+          if [[ "$IS_TAG" == true ]]; then
+            docker run --rm --user "$(id -u):$(id -g)" -v "$PACKED:/packed" --entrypoint brick-release "$IMAGE" \
+              qualify "/packed/$ARCHIVE" "$GITHUB_REF_NAME" "$GITHUB_SHA" /packed/qualification.json
+          fi
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qualified-brick
+          path: |
+            ${{ steps.build.outputs.directory }}/*.brick
+            ${{ steps.build.outputs.directory }}/build.json
+            ${{ steps.build.outputs.directory }}/qualification.json
+          if-no-files-found: error
+
+  publish:
+    needs: [release-image, qualify]
+    if: github.ref_type == 'tag' && needs.qualify.result == 'success'
+    runs-on: ubuntu-latest
+    environment: brick-production
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qualified-brick
+          path: qualified
+      - uses: MASS4ORG/brick-action-publish@v1
+        with:
+          directory: qualified
+          archive: ${{ needs.qualify.outputs.archive }}
+          qualification: qualification.json
+          image: ${{ needs.release-image.outputs.image }}
+          signing-key: ${{ secrets.BRICKS_SIGNING_KEY }}
+          store-token: ${{ secrets.BRICKS_STORE_ACCESS_TOKEN }}
