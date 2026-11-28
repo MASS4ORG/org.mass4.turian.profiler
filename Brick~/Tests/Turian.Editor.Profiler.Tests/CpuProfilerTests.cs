@@ -62,7 +62,11 @@ public sealed class CpuProfilerTests
         var panels = Substitute.For<IPanelRegistry>();
         var commands = Substitute.For<ICommandRegistry>();
         var menus = Substitute.For<IMenuRegistry>();
-        using (new CpuProfilerPlugin().Activate(new LivePluginContext(provider, panels, commands, menus)))
+        var context = new LivePluginContext(provider, panels, commands, menus)
+        {
+            DocumentKinds = Substitute.For<IDocumentKindRegistry>(),
+        };
+        using (new CpuProfilerPlugin().Activate(context))
         {
             panels.Received().Register(Arg.Is<PanelDescriptor>(static d =>
                 d.Id == CpuProfilerPlugin.PanelId && !d.OpenByDefault));

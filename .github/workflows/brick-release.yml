@@ -134,3 +134,17 @@ jobs:
           image: ${{ needs.release-image.outputs.image }}
           signing-key: ${{ secrets.BRICKS_SIGNING_KEY }}
           store-token: ${{ secrets.BRICKS_STORE_ACCESS_TOKEN }}
+
+  require-publication:
+    needs: publish
+    if: ${{ !cancelled() && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful publication
+        env:
+          PUBLISH_RESULT: ${{ needs.publish.result }}
+        run: |
+          if [[ "$PUBLISH_RESULT" != success ]]; then
+            echo '::error::The Profiler tag did not publish.'
+            exit 1
+          fi
