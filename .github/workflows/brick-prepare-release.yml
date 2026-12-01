@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   prepare:
-    uses: MASS4ORG/brick-workflows/.github/workflows/prepare-release.yml@v1
+    uses: MASS4ORG/brick-workflows/.github/workflows/prepare-release.yml@v2
     with:
       dry-run: ${{ inputs.dry-run }}
       verify-workflow: brick-release.yml

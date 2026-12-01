@@ -23,7 +23,7 @@ jobs:
       version: ${{ steps.image.outputs.version }}
     steps:
       - id: image
-        uses: MASS4ORG/brick-workflows/resolve@v1
+        uses: MASS4ORG/brick-workflows/resolve@v2
 
   release-image:
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
@@ -34,18 +34,18 @@ jobs:
       version: ${{ steps.image.outputs.version }}
       has-records: ${{ steps.image.outputs.has-records }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - id: image
-        uses: MASS4ORG/brick-workflows/resolve@v1
+        uses: MASS4ORG/brick-workflows/resolve@v2
         with:
           release-tag: ${{ github.ref_name }}
           store-token: ${{ secrets.BRICKS_STORE_ACCESS_TOKEN }}
           twin: false
           replay-directory: ${{ runner.temp }}/recorded-bricks
       - if: steps.image.outputs.has-records == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: recorded-bricks
           path: ${{ runner.temp }}/recorded-bricks/*
@@ -61,17 +61,17 @@ jobs:
     env:
       IMAGE: ${{ needs.release-image.outputs.image || needs.verification-image.outputs.image }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
         with:
           path: Bricks/brick
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
         with:
           repository: MASS4ORG/Turian
           ref: v${{ needs.release-image.outputs.version || needs.verification-image.outputs.version }}
           path: Turian
           persist-credentials: false
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: Turian/global.json
       - name: Test and stage the Release Studio plugin
@@ -81,7 +81,7 @@ jobs:
           test -s ../Bricks/brick/Brick~/Precast/studio/Turian.Editor.Profiler.dll
           test -s ../Bricks/brick/Brick~/Precast/studio/Guinevere.Charts.dll
       - if: needs.release-image.outputs.has-records == 'true'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@v8
         with:
           name: recorded-bricks
           path: ${{ runner.temp }}/recorded-bricks
@@ -107,7 +107,7 @@ jobs:
               qualify "/packed/$ARCHIVE" "$GITHUB_REF_NAME" "$GITHUB_SHA" /packed/qualification.json
           fi
       - if: github.ref_type == 'tag'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: qualified-brick
           path: |
@@ -122,7 +122,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: brick-production
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8
         with:
           name: qualified-brick
           path: qualified
