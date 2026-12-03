@@ -12,11 +12,11 @@
         <ProjectReference Include="$(TurianDir)Gaya/Gaya.Sdk/Gaya.Sdk.csproj" />
         <ProjectReference Include="$(GuinevereLocalPath)/Guinevere.Charts/Guinevere.Charts.csproj"
                           Condition="'$(GuinevereLocalPath)' != ''" />
-        <PackageReference Include="MASS4.Guinevere.Charts" Version="7.0.0" GeneratePathProperty="true"
+        <PackageReference Include="MASS4.Guinevere.Charts" Version="7.1.0" GeneratePathProperty="true"
                           Condition="'$(GuinevereLocalPath)' == ''" />
         <ProjectReference Include="$(GuinevereLocalPath)/Guinevere.Excalibur/Guinevere.Excalibur.csproj"
                           Condition="'$(GuinevereLocalPath)' != ''" />
-        <PackageReference Include="MASS4.Guinevere.Excalibur" Version="7.0.0" Condition="'$(GuinevereLocalPath)' == ''" />
+        <PackageReference Include="MASS4.Guinevere.Excalibur" Version="7.1.0" Condition="'$(GuinevereLocalPath)' == ''" />
         <InternalsVisibleTo Include="Turian.Editor.Profiler.Tests" />
     </ItemGroup>
     <Target Name="PrecastProfilerBrick" AfterTargets="Build" Condition="'$(BuildProfilerPrecast)' == 'true'">

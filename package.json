@@ -10,10 +10,17 @@
   "livePlugin": true,
   "categories": ["turian:editor"],
   "keywords": ["profiler", "cpu", "studio"],
+  "presentation": {
+    "images": [
+      { "path": "cover.png", "caption": "CPU Profiler: Frame history, timelines and call trees" },
+      { "path": "screenshot-1.png", "caption": "Profiler panel recording Play Mode: frame history, timeline and call tree" },
+      { "path": "screenshot-2.png", "caption": "Stopped recording: aggregated frame history with a selected frame" }
+    ]
+  },
   "roles": {
     "source": "Brick~/Source",
     "precast": "Brick~/Precast",
     "tests": "Brick~/Tests"
   },
-  "exclude": ["Brick~/Tests", ".gitignore", ".local", "**/bin", "**/obj"]
+  "exclude": ["Brick~/Tests", ".github", ".gitignore", ".local", "**/bin", "**/obj"]
 }

@@ -2,6 +2,11 @@
 
 The CPU Profiler is an optional Studio brick. It provides frame history, a timeline, a call tree and Chrome trace export for in-process Play Mode.
 
+## Screenshots
+
+![Profiler panel recording Play Mode: frame history, timeline and call tree](Brick~/Presentation/screenshot-1.png)
+![Stopped recording: aggregated frame history with a selected frame](Brick~/Presentation/screenshot-2.png)
+
 To capture an exported desktop player, enable **Development** in its build profile. The **Player** source connects to that player over loopback. Set `TURIAN_PROFILE_PORT` and `TURIAN_PROFILE_TOKEN` in both Studio and the player environment, using the same port and a 32–128 character token. Forward the player's port to Studio when the processes are on separate hosts. In the Profiler panel, choose **Player**, then **Connect Player**; pause or disconnect at any time. The player endpoint is read-only, returns bounded CPU batches, and is available only in Development builds configured to allow player profiling. **Save Trace…** saves the player data as a separate trace with its device, process, build, clock, capabilities and session identity.
 
 Build the brick from this repository root and launch Studio from the sibling Turian checkout. The Studio host must use Guinevere 7 and include the CPU marker and Play frame APIs introduced by #85. Set `-p:TurianDir=/path/to/Turian/` for a different checkout layout.
