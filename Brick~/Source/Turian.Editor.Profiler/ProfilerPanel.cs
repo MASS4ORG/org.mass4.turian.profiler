@@ -54,7 +54,7 @@ sealed partial class ProfilerPanel(StudioProfileCapture capture, PlayModeService
             action?.Invoke();
             PrepareFrame();
         }
-        using (gui.Node().Expand().Direction(Axis.Vertical).Gap(Theme.Scale(5)).Padding(Theme.Scale(8)).Enter())
+        using (gui.Node().Expand().Direction(Axis.Vertical).Gap(Theme.Gap).Padding(Theme.Spacing * 2f).Enter())
         {
             Toolbar(gui);
             if (showHistory)
@@ -251,7 +251,7 @@ sealed partial class ProfilerPanel(StudioProfileCapture capture, PlayModeService
         var start = zoomedSample >= 0 ? spans[zoomedSample].Start : 0d;
         var end = zoomedSample >= 0 ? spans[zoomedSample].End : length;
         var selection = selectedSample;
-        using (gui.Node().ExpandWidth().Direction(Axis.Horizontal).Gap(Theme.Scale(5)).Enter())
+        using (gui.Node().ExpandWidth().Direction(Axis.Horizontal).Gap(Theme.Gap).Enter())
         {
             if (selection >= 0)
             {
@@ -284,11 +284,11 @@ sealed partial class ProfilerPanel(StudioProfileCapture capture, PlayModeService
         }
         Label(gui, FormattableString.Invariant($"{start:0.000} ms   →   {end:0.000} ms"));
 
-        var rowHeight = Theme.Scale(20);
+        var rowHeight = Theme.RowHeight;
         using (gui.Node(-1, -1, "profiler/timeline-scroll").Expand().Direction(Axis.Vertical).Enter())
         {
             gui.ScrollY();
-            var rulerHeight = Theme.Scale(17);
+            var rulerHeight = Theme.RowHeight;
             var gcHeight = gcSpans.Length > 0 ? rowHeight : 0;
             var chartHeight = rowHeight * (frame.DepthCount + workRows) + rulerHeight + gcHeight;
             using (gui.Node(-1, chartHeight, "profiler/timeline-chart").ExpandWidth().Enter())
@@ -329,13 +329,13 @@ sealed partial class ProfilerPanel(StudioProfileCapture capture, PlayModeService
         using (gui.Node().ExpandWidth().Direction(Axis.Horizontal).Enter())
         {
             SortButton(gui, "Marker", CpuProfileSort.Name, -1);
-            SortButton(gui, "Calls", CpuProfileSort.Calls, Theme.Scale(56));
-            SortButton(gui, "Total (ms)", CpuProfileSort.Total, Theme.Scale(84));
-            SortButton(gui, "Self (ms)", CpuProfileSort.Self, Theme.Scale(84));
+            SortButton(gui, "Calls", CpuProfileSort.Calls, Theme.LabelWidth * 0.6f);
+            SortButton(gui, "Total (ms)", CpuProfileSort.Total, Theme.LabelWidth * 0.875f);
+            SortButton(gui, "Self (ms)", CpuProfileSort.Self, Theme.LabelWidth * 0.875f);
             if (frame.HasMarkerAllocations)
             {
-                SortButton(gui, "Alloc (B)", CpuProfileSort.Allocated, Theme.Scale(80));
-                SortButton(gui, "Self (B)", CpuProfileSort.SelfAllocated, Theme.Scale(80));
+                SortButton(gui, "Alloc (B)", CpuProfileSort.Allocated, Theme.RowHeight * 4f);
+                SortButton(gui, "Self (B)", CpuProfileSort.SelfAllocated, Theme.RowHeight * 4f);
             }
         }
         if (visibleRows.Length == 0)
@@ -355,17 +355,17 @@ sealed partial class ProfilerPanel(StudioProfileCapture capture, PlayModeService
 
     void DrawTreeControls(Gui gui)
     {
-        using (gui.Node().ExpandWidth().Direction(Axis.Horizontal).Gap(Theme.Scale(5)).Enter())
+        using (gui.Node().ExpandWidth().Direction(Axis.Horizontal).Gap(Theme.Gap).Enter())
         {
             Button(gui, "Group Calls", "profiler/group-calls", aggregateCalls, () =>
             {
                 aggregateCalls = !aggregateCalls;
                 InvalidateCallTree();
             });
-            using (gui.Node(0, Theme.Scale(24), "profiler/filter-field").ExpandWidth().Enter())
+            using (gui.Node(0, Theme.HeaderHeight, "profiler/filter-field").ExpandWidth().Enter())
             {
                 var filter = gui.TextInput(ref markerFilter, placeholder: "Filter markers", id: "profiler/filter");
-                filter.ExpandWidth().Height(Theme.Scale(24));
+                filter.ExpandWidth().Height(Theme.HeaderHeight);
                 if (filter.Changed)
                 {
                     hierarchy = null;
@@ -378,30 +378,30 @@ sealed partial class ProfilerPanel(StudioProfileCapture capture, PlayModeService
                 {
                     showTimeline = true;
                     zoomedSample = spans[selectedSample].End > spans[selectedSample].Start ? selectedSample : -1;
-                }, Theme.Scale(114));
+                }, Theme.LabelWidth * 1.15f);
             }
         }
     }
 
     void DrawTreeRow(Gui gui, CpuProfileFrame frame, CpuCallRow row, int index, bool selected)
     {
-        using (gui.Node(-1, Theme.Scale(19), $"profiler/call/{index}").ExpandWidth().Direction(Axis.Horizontal).Enter())
+        using (gui.Node(-1, Theme.RowHeight, $"profiler/call/{index}").ExpandWidth().Direction(Axis.Horizontal).Enter())
         {
             var input = gui.GetInteractable();
             if (gui.Pass == Pass.Pass2Render && (selected || input.OnHover()))
             {
                 gui.DrawBackgroundRect(selected ? Theme.Selection : Theme.Hover);
             }
-            DrawCell(gui, row.Name, -1, Theme.Scale(Math.Min(12, row.Depth) * 10 + 4));
-            DrawCell(gui, row.Calls.ToString(CultureInfo.InvariantCulture), Theme.Scale(56));
+            DrawCell(gui, row.Name, -1, (Math.Min(12, row.Depth) * Theme.RowHeight / 2f) + Theme.Spacing);
+            DrawCell(gui, row.Calls.ToString(CultureInfo.InvariantCulture), Theme.LabelWidth * 0.6f);
             DrawCell(gui, CpuFrameAnalysis.Milliseconds(row.TotalTicks).ToString("0.000",
-                CultureInfo.InvariantCulture), Theme.Scale(84));
+                CultureInfo.InvariantCulture), Theme.LabelWidth * 0.875f);
             DrawCell(gui, CpuFrameAnalysis.Milliseconds(row.SelfTicks).ToString("0.000",
-                CultureInfo.InvariantCulture), Theme.Scale(84));
+                CultureInfo.InvariantCulture), Theme.LabelWidth * 0.875f);
             if (frame.HasMarkerAllocations)
             {
-                DrawCell(gui, row.AllocatedBytes.ToString("N0", CultureInfo.InvariantCulture), Theme.Scale(80));
-                DrawCell(gui, row.SelfAllocatedBytes.ToString("N0", CultureInfo.InvariantCulture), Theme.Scale(80));
+                DrawCell(gui, row.AllocatedBytes.ToString("N0", CultureInfo.InvariantCulture), Theme.RowHeight * 4f);
+                DrawCell(gui, row.SelfAllocatedBytes.ToString("N0", CultureInfo.InvariantCulture), Theme.RowHeight * 4f);
             }
             if (gui.Pass == Pass.Pass2Render && input.OnClick())
             {
@@ -439,28 +439,28 @@ sealed partial class ProfilerPanel(StudioProfileCapture capture, PlayModeService
         }
         using (node.Enter())
         {
-            gui.DrawText(text, Theme.Text(11), Theme.Ink, centerInRect: false);
+            gui.DrawText(text, Theme.FontSizeSmall, Theme.Ink, centerInRect: false);
         }
     }
 
     static void Label(Gui gui, string text, GuiColor? color = null)
     {
-        using (gui.Node(-1, Theme.Scale(17)).ExpandWidth().Enter())
+        using (gui.Node(-1, Theme.RowHeight).ExpandWidth().Enter())
         {
-            gui.DrawText(text, Theme.Text(11), color ?? Theme.InkDim, centerInRect: false);
+            gui.DrawText(text, Theme.FontSizeSmall, color ?? Theme.InkDim, centerInRect: false);
         }
     }
 
     void Button(Gui gui, string text, string id, bool selected, Action action, float? width = null)
     {
-        var button = gui.Button(text, classes: selected ? ["primary"] : null, id: id).Height(Theme.Scale(24));
+        var button = gui.Button(text, classes: selected ? ["primary"] : null, id: id).Height(Theme.HeaderHeight);
         if (width < 0)
         {
             button.ExpandWidth();
         }
         else
         {
-            button.Width(width ?? Theme.Scale(92));
+            button.Width(width ?? Theme.LabelWidth);
         }
         if (gui.Pass == Pass.Pass2Render && button.Clicked)
         {

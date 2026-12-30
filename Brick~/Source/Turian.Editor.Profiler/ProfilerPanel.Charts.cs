@@ -19,14 +19,14 @@ sealed partial class ProfilerPanel
                 gui.DrawRectBorder(bounds, Theme.Ink, 1);
             }
             ChartLabels.Draw(gui, new Rect(bounds.X + 3, bounds.Y, bounds.W - 6, bounds.H),
-                labels[i], Theme.InkOnAccent, size: Theme.Text(11), vertical: ChartLabelAlignment.Center);
+                labels[i], Theme.InkOnAccent, size: Theme.FontSizeSmall, vertical: ChartLabelAlignment.Center);
         }
     }
 
     static void DrawTimeRuler(Gui gui, Rect area, ChartRange range, float height)
     {
         Span<double> ticks = stackalloc double[32];
-        var size = Theme.Text(10);
+        var size = Theme.FontSizeTiny;
         var count = TimeTicks(range, area.W, size * 7, ticks);
         Span<char> label = stackalloc char[32];
         foreach (var tick in ticks[..count])

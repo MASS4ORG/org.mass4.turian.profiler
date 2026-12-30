@@ -32,14 +32,14 @@ sealed partial class ProfilerPanel
 
     void DrawHistoryControls(Gui gui)
     {
-        using (gui.Node().ExpandWidth().Direction(Axis.Horizontal).Gap(Theme.Scale(5)).Enter())
+        using (gui.Node().ExpandWidth().Direction(Axis.Horizontal).Gap(Theme.Gap).Enter())
         {
             var metrics = showPlayer ? PlayerMetrics : StudioMetrics;
             var labels = showPlayer ? PlayerMetricLabels : StudioMetricLabels;
             var current = Array.IndexOf(metrics, historyMetric);
             var next = current;
             gui.Dropdown(labels, ref next, id: "profiler/history/metric")
-                .Width(Theme.Scale(145)).Height(Theme.Scale(24));
+                .Width(Theme.FieldWidth * 0.75f).Height(Theme.HeaderHeight);
             if (gui.Pass == Pass.Pass1Build && next >= 0 && next != current)
             {
                 var metric = metrics[next];
@@ -61,7 +61,7 @@ sealed partial class ProfilerPanel
 
     void DrawHistory(Gui gui)
     {
-        using (gui.Node(-1, Theme.Scale(72), "profiler/history").ExpandWidth().Enter())
+        using (gui.Node(-1, Theme.HeaderHeight * 3f, "profiler/history").ExpandWidth().Enter())
         {
             var input = gui.GetInteractable();
             if (gui.Pass != Pass.Pass2Render)

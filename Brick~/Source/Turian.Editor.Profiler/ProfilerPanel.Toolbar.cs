@@ -9,9 +9,9 @@ sealed partial class ProfilerPanel
     /// <inheritdoc />
     public void RenderHeader(Gui gui, PanelHeaderContext context)
     {
-        var width = Theme.Scale(220);
-        var height = Theme.Scale(335);
-        using (gui.Node(Theme.Scale(Theme.HeaderHeight), -1, $"{context.PanelId}/tabMenu")
+        var width = Theme.FieldWidth * 1.1f;
+        var height = Theme.HeaderHeight * 14f;
+        using (gui.Node(Theme.HeaderHeight, -1, $"{context.PanelId}/tabMenu")
                    .ExpandHeight().Enter())
         {
             var input = gui.GetInteractable();
@@ -19,7 +19,7 @@ sealed partial class ProfilerPanel
             {
                 gui.DrawBackgroundRect(Theme.Hover);
             }
-            gui.DrawText("…", Theme.Scale(11), Theme.Ink);
+            gui.DrawText("…", Theme.FontSizeSmall, Theme.Ink);
             if (gui.Pass == Pass.Pass2Render && input.OnClick())
             {
                 var anchor = gui.CurrentNode.Rect;
@@ -37,10 +37,10 @@ sealed partial class ProfilerPanel
 
     void HeaderOptions(Gui gui)
     {
-        using (gui.Node().Direction(Axis.Vertical).Gap(Theme.Scale(2)).Enter())
+        using (gui.Node().Direction(Axis.Vertical).Gap(Theme.Spacing / 2f).Enter())
         {
-            Button(gui, "Clear History", "profiler/clear", false, ClearSelection, Theme.Scale(200));
-            Button(gui, "Save Trace…", "profiler/save", false, SaveTrace, Theme.Scale(200));
+            Button(gui, "Clear History", "profiler/clear", false, ClearSelection, Theme.FieldWidth);
+            Button(gui, "Save Trace…", "profiler/save", false, SaveTrace, Theme.FieldWidth);
             CheckOption(gui, "Auto-record on Play", "profiler/auto-record", capture.AutoRecordOnPlay,
                 () => capture.AutoRecordOnPlay = !capture.AutoRecordOnPlay);
             CheckOption(gui, "Track Allocations", "profiler/allocations", capture.TrackMarkerAllocations,
@@ -65,7 +65,7 @@ sealed partial class ProfilerPanel
     void CheckOption(Gui gui, string label, string id, bool current, Action change)
     {
         var value = current;
-        gui.Checkbox(ref value, label, id: id).Height(Theme.Scale(24));
+        gui.Checkbox(ref value, label, id: id).Height(Theme.HeaderHeight);
         if (gui.Pass == Pass.Pass2Render && value != current)
         {
             pendingAction = change;
@@ -76,12 +76,12 @@ sealed partial class ProfilerPanel
 
     void Toolbar(Gui gui)
     {
-        using (gui.Node().ExpandWidth().Direction(Axis.Horizontal).Gap(Theme.Scale(5)).Enter())
+        using (gui.Node().ExpandWidth().Direction(Axis.Horizontal).Gap(Theme.Gap).Enter())
         {
             var source = showPlayer ? 2 : showViewport ? 1 : 0;
             var next = source;
             gui.Dropdown(SourceLabels, ref next, id: "profiler/source")
-                .Width(Theme.Scale(145)).Height(Theme.Scale(24));
+                .Width(Theme.FieldWidth * 0.75f).Height(Theme.HeaderHeight);
             if (gui.Pass == Pass.Pass1Build && next != source)
             {
                 pendingAction = next == 2 ? SelectPlayer : () => SetSource(next == 1);
@@ -102,7 +102,7 @@ sealed partial class ProfilerPanel
                     {
                         player.Connect();
                     }
-                }, Theme.Scale(106));
+                }, Theme.LabelWidth * 1.15f);
                 if (connected)
                 {
                     Button(gui, "Disconnect", "profiler/player/disconnect", false, player.Disconnect);
@@ -112,7 +112,7 @@ sealed partial class ProfilerPanel
             {
                 var recording = capture.IsRecording;
                 Button(gui, recording ? "Stop Recording" : "Record", "profiler/record", recording,
-                    () => capture.IsRecording = !recording, Theme.Scale(110));
+                    () => capture.IsRecording = !recording, Theme.LabelWidth * 1.15f);
             }
             Button(gui, "Live", "profiler/live", pinnedFrame is null, () => pinnedFrame = null);
         }

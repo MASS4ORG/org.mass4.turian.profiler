@@ -19,7 +19,7 @@ sealed partial class ProfilerPanel
             gpuDetailsVersion = version;
         }
 
-        using (gui.Node(-1, -1, "profiler/gpu-details").Expand().Direction(Axis.Vertical).Gap(Theme.Scale(4)).Enter())
+        using (gui.Node(-1, -1, "profiler/gpu-details").Expand().Direction(Axis.Vertical).Gap(Theme.Spacing).Enter())
         {
             gui.ScrollY();
             if (gpuDetails.Length == 0)
@@ -67,8 +67,8 @@ sealed partial class ProfilerPanel
 
     static void DrawGpuTimeline(Gui gui, long submissionId, ReadOnlySpan<GpuPassTiming> passes)
     {
-        var rulerHeight = Theme.Scale(17);
-        var rowHeight = Theme.Scale(20);
+        var rulerHeight = Theme.RowHeight;
+        var rowHeight = Theme.RowHeight;
         using (gui.Node(-1, rulerHeight + rowHeight, $"profiler/gpu-chart/{submissionId}").ExpandWidth().Enter())
         {
             if (gui.Pass != Pass.Pass2Render)
