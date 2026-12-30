@@ -132,7 +132,6 @@ jobs:
           archive: ${{ needs.qualify.outputs.archive }}
           qualification: qualification.json
           image: ${{ needs.release-image.outputs.image }}
-          signing-key: ${{ secrets.BRICKS_SIGNING_KEY }}
           store-token: ${{ secrets.BRICKS_STORE_ACCESS_TOKEN }}
 
   require-publication:
